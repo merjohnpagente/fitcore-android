@@ -1,0 +1,21 @@
+name: Publish APK
+on:
+  push:
+    branches: [apk-staging]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l *.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest FitCore-arm64.apk FitCore-armv7.apk \
+            --title "FitCore for Android" \
+            --notes "Download FitCore for Android. Most phones: FitCore-arm64.apk. Older 32-bit phones: FitCore-armv7.apk. Install steps: https://fitcoregyms.vercel.app/download" \
+            --target main --latest
